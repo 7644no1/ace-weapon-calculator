@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Standard Weapon Cals</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body {
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1a1a1a; }
+        ::-webkit-scrollbar-thumb { background: #444; border-radius: 4px; }
+
+        .card-panel {
+            background-color: #2a2a2a;
+            border: 1px solid #333;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        .input-dark {
+            background-color: #333;
+            border: 1px solid #444;
+            color: #fff;
+            border-radius: 6px;
+            padding: 8px;
+            width: 100%;
+            outline: none;
+        }
+        .input-dark:focus { border-color: #3b82f6; }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+            cursor: pointer;
+            width: 100%;
+        }
+        input[type=range]:focus { outline: none; }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            background: #444;
+            border-radius: 3px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #ffffff;
+            margin-top: -6px;
+            box-shadow: 0 0 5px rgba(0,0,0,0.5);
+        }
+
+        .analysis-box {
+            background-color: #000000;
+            border: 1px solid #222;
+            border-radius: 8px;
+            padding: 20px;
+            font-family: 'Courier New', Courier, monospace;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState, useMemo } = React;
+
+        const weaponData = {
+          "T_Bate": { name: "Tamuz Bate", min: 24.52, max: 43.88, volley: 4, num: 1, ra: 0.5, class: "Gatling" },
+          "T_BigMount": { name: "Tamuz Big Mount", min: 68.78, max: 89.80, volley: 2, num: 1, ra: 0.45, class: "Dualist" },
+          "T_BigSmash": { name: "Tamuz Big Smash", min: 146.71, max: 190.74, volley: 1, num: 1, ra: 0.45, class: "Cannon" },
+          "T_Blast": { name: "Tamuz Blast", min: 74.56, max: 102.25, volley: 1, num: 1, ra: 0.7, class: "Rifle" },
+          "T_DemonHunter": { name: "Tamuz Demon Hunter", min: 52.84, max: 72.46, volley: 2, num: 1, ra: 0.6, class: "Rifle" },
+          "T_Drum": { name: "Tamuz Drum", min: 24.02, max: 53.69, volley: 4, num: 1, ra: 0.6, class: "Valkan" },
+          "T_IdleJin": { name: "Tamuz Idle Jin", min: 23.58, max: 42.19, volley: 4, num: 1, ra: 0.5, class: "Gatling" },
+          "T_Jackhammer": { name: "Tamuz Jackhammer", min: 109.22, max: 145.01, volley: 1, num: 1, ra: 0.4, class: "Mass drive" },
+          "T_Supreme": { name: "Tamuz Supreme", min: 109.88, max: 142.87, volley: 1, num: 1, ra: 0.45, class: "Cannon" },
+          "T_Twintail": { name: "Tamuz Twintail", min: 45.65, max: 61.36, volley: 3, num: 1, ra: 0.7, class: "Missile" },
+          "R_Bate": { name: "Rimmon Bate", min: 24.08, max: 43.01, volley: 4, num: 1, ra: 0.5, class: "Gatling" },
+          "R_BigMount": { name: "Rimmon Big Mount", min: 67.56, max: 88.20, volley: 2, num: 1, ra: 0.45, class: "Dualist" },
+          "R_BigSmash": { name: "Rimmon Big Smash", min: 144.09, max: 187.35, volley: 1, num: 1, ra: 0.45, class: "Cannon" },
+          "R_Blast": { name: "Rimmon Blast", min: 73.23, max: 100.43, volley: 1, num: 1, ra: 0.7, class: "Rifle" },
+          "R_DemonHunter": { name: "Rimmon Demon Hunter", min: 51.89, max: 71.17, volley: 2, num: 1, ra: 0.6, class: "Rifle" },
+          "R_Drum": { name: "Rimmon Drum", min: 23.60, max: 52.73, volley: 4, num: 1, ra: 0.6, class: "Valkan" },
+          "R_IdleJin": { name: "Rimmon Idle Jin", min: 23.16, max: 41.44, volley: 4, num: 1, ra: 0.5, class: "Gatling" },
+          "R_Jackhammer": { name: "Rimmon Jackhammer", min: 107.28, max: 142.43, volley: 1, num: 1, ra: 0.43, class: "Mass drive" },
+          "R_Supreme": { name: "Rimmon Supreme", min: 107.93, max: 140.33, volley: 1, num: 1, ra: 0.45, class: "Cannon" },
+          "R_Twintail": { name: "Rimmon Twintail", min: 44.84, max: 60.27, volley: 3, num: 1, ra: 0.7, class: "Missile" }
+        };
+
+        function App() {
+          const [wpnId, setWpnId] = useState("T_BigSmash");
+          const [atkPoints, setAtkPoints] = useState(340);
+          const [fixRA, setFixRA] = useState(30);
+          const [otherPierce, setOtherPierce] = useState(10);
+          const [enemyDef, setEnemyDef] = useState(0);
+          const [normRA, setNormRA] = useState(10);
+          const [hypRA, setHypRA] = useState(6);
+          const [buffs, setBuffs] = useState({ fireshot: true, ragefire: true, nation: true, siege: false });
+
+          const selectedWpn = weaponData[wpnId];
+
+          const results = useMemo(() => {
+            const nPierceSlots = 10 - normRA;
+            const hPierceSlots = 6 - hypRA;
+            const cardPierce = (nPierceSlots * 2) + (hPierceSlots * 4);
+            const statPierce = (atkPoints * 0.3921 / 2.704);
+            const totalPierce = statPierce + cardPierce + otherPierce;
+
+            const enchantRA = (normRA * 2) + (hypRA * 3);
+            const totalRA_Perc = Math.min(68, fixRA + enchantRA);
+            const attackTime = Math.max(0.01, selectedWpn.ra - (selectedWpn.ra * (totalRA_Perc / 100)));
+            
+            const siegeMult = buffs.siege ? 3 : 1;
+            const bulletsPerSec = (selectedWpn.volley * selectedWpn.num * siegeMult) / attackTime;
+
+            const multiplier = 1 + ((atkPoints * 0.2275 + (buffs.fireshot ? 20 : 0) + (buffs.ragefire ? 45 : 0) + (buffs.nation ? 10 : 0)) / 100);
+            const rawDmg = ((selectedWpn.min + selectedWpn.max) / 2) * multiplier;
+            const effectiveDef = enemyDef * Math.max(0, 1 - (totalPierce / 100));
+            const finalDmgPerShot = rawDmg * (1 - (Math.min(100, effectiveDef) / 100));
+            
+            return {
+              totalRA_Perc,
+              totalPierce,
+              bulletsPerSec,
+              finalDmgPerShot,
+              totalDPS: finalDmgPerShot * bulletsPerSec,
+              nPierceSlots,
+              hPierceSlots
+            };
+          }, [wpnId, atkPoints, fixRA, otherPierce, enemyDef, normRA, hypRA, buffs, selectedWpn]);
+
+          return (
+            <div className="min-h-screen p-4 md:p-10 flex flex-col items-center">
+              <h1 className="text-3xl font-bold mb-10 text-white uppercase tracking-widest border-b-2 border-blue-500 pb-2">
+                Standard Weapon Cals
+              </h1>
+
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 w-full max-w-7xl">
+                
+                {/* 1. BASE CONFIG */}
+                <div className="card-panel p-6 space-y-6">
+                    <h2 className="text-xl font-bold text-blue-400 border-b border-gray-700 pb-2 uppercase">1. Base Config</h2>
+                    <div className="space-y-4">
+                        <div>
+                            <label className="text-xs font-bold text-gray-500 uppercase block mb-1">Weapon</label>
+                            <select className="input-dark" value={wpnId} onChange={(e) => setWpnId(e.target.value)}>
+                                <optgroup label="Tamuz (Lv 75)">{Object.entries(weaponData).filter(([id]) => id.startsWith('T')).map(([id, d]) => <option key={id} value={id}>{d.name}</option>)}</optgroup>
+                                <optgroup label="Rimmon (Lv 70)">{Object.entries(weaponData).filter(([id]) => id.startsWith('R')).map(([id, d]) => <option key={id} value={id}>{d.name}</option>)}</optgroup>
+                            </select>
+                        </div>
+                        <div className="bg-black/30 p-3 rounded-lg text-xs space-y-1 font-mono">
+                            <div className="flex justify-between"><span>Speed:</span> <span>{selectedWpn.ra}s</span></div>
+                            <div className="flex justify-between"><span>Type:</span> <span>{selectedWpn.volley}x{selectedWpn.num}</span></div>
+                            <div className="flex justify-between"><span>Min Dmg:</span> <span>{selectedWpn.min}</span></div>
+                            <div className="flex justify-between"><span>Max Dmg:</span> <span>{selectedWpn.max}</span></div>
+                        </div>
+                        <div className="space-y-3 pt-2">
+                            <div><label className="text-xs text-gray-500 uppercase">Attack Points</label><input type="number" value={atkPoints} onChange={(e)=>setAtkPoints(parseInt(e.target.value)||0)} className="input-dark" /></div>
+                            <div><label className="text-xs text-gray-500 uppercase">Fix RA %</label><input type="number" value={fixRA} max="30" onChange={(e)=>setFixRA(Math.min(30, parseInt(e.target.value)||0))} className="input-dark" /></div>
+                            <div><label className="text-xs text-gray-500 uppercase">Charm/Armor P %</label><input type="number" value={otherPierce} onChange={(e)=>setOtherPierce(parseInt(e.target.value)||0)} className="input-dark" /></div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* 2. ENCHANT 16 */}
+                <div className="card-panel p-6 space-y-6">
+                    <h2 className="text-xl font-bold text-purple-400 border-b border-gray-700 pb-2 uppercase">2. Enchant 16</h2>
+                    <div className="space-y-10">
+                        <div className="space-y-4">
+                            <div className="flex justify-between text-xs font-bold">
+                                <span className="text-blue-300">NORMAL CARDS</span>
+                                <span className="bg-blue-900 px-2 rounded font-mono">RA {normRA} / P {results.nPierceSlots}</span>
+                            </div>
+                            <input type="range" min="0" max="10" value={normRA} onChange={(e)=>setNormRA(parseInt(e.target.value))} className="accent-blue-500" />
+                        </div>
+                        <div className="space-y-4">
+                            <div className="flex justify-between text-xs font-bold">
+                                <span className="text-purple-300">HYPER CARDS</span>
+                                <span className="bg-purple-900 px-2 rounded font-mono">RA {hypRA} / P {results.hPierceSlots}</span>
+                            </div>
+                            <input type="range" min="0" max="6" value={hypRA} onChange={(e)=>setHypRA(parseInt(e.target.value))} className="accent-purple-500" />
+                        </div>
+                    </div>
+                    <div className="pt-6 border-t border-gray-800 grid grid-cols-2 gap-3 text-[10px]">
+                        {Object.keys(buffs).map(k => (
+                            <label key={k} className="flex items-center space-x-2 cursor-pointer p-2 bg-black/20 rounded hover:bg-black/40">
+                                <input type="checkbox" checked={buffs[k]} onChange={(e)=>setBuffs({...buffs, [k]:e.target.checked})} className="w-4 h-4 text-blue-600 rounded bg-gray-700 border-gray-600 focus:ring-0" />
+                                <span className={`font-bold ${buffs[k] ? (k==='siege'?'text-yellow-500':'text-green-400') : 'text-gray-500'}`}>{k.toUpperCase()} {k==='siege'?'MODE':''}</span>
+                            </label>
+                        ))}
+                    </div>
+                </div>
+
+                {/* 3. ANALYSIS */}
+                <div className="card-panel p-6 space-y-6">
+                    <h2 className="text-xl font-bold text-red-400 border-b border-gray-700 pb-2 uppercase">3. Analysis</h2>
+                    <div>
+                        <label className="text-xs text-gray-500 uppercase block mb-1">Target Def %</label>
+                        <input type="number" value={enemyDef} onChange={(e)=>setEnemyDef(parseInt(e.target.value)||0)} className="input-dark font-mono text-center" />
+                    </div>
+                    <div className="analysis-box space-y-4">
+                        <div className="flex justify-between items-center border-b border-gray-800 pb-2">
+                            <span className="text-gray-500 text-xs">TOTAL RE-ATTACK</span>
+                            <span className="text-yellow-500 font-bold text-lg">{results.totalRA_Perc}%</span>
+                        </div>
+                        <div className="flex justify-between items-center border-b border-gray-800 pb-2">
+                            <span className="text-gray-500 text-xs">TOTAL PIERCE</span>
+                            <span className="text-green-500 font-bold text-lg">{results.totalPierce.toFixed(2)}%</span>
+                        </div>
+                        <div className="flex justify-between items-center border-b border-gray-800 pb-2">
+                            <span className="text-gray-500 text-xs">BULLETS / SEC</span>
+                            <span className="text-blue-300 font-bold text-lg">{results.bulletsPerSec.toFixed(2)}</span>
+                        </div>
+                        <div className="flex justify-between items-center border-b border-gray-800 pb-2">
+                            <span className="text-gray-500 text-xs">AVG DMG / SHOT</span>
+                            <span className="text-purple-300 font-bold text-lg">{Math.round(results.finalDmgPerShot).toLocaleString()}</span>
+                        </div>
+                        <div className="mt-6 pt-4 border-t border-gray-800 flex flex-col items-center">
+                            <span className="text-[10px] text-gray-500 tracking-[0.3em] uppercase mb-1">Effective DPS</span>
+                            <div className="text-4xl font-bold text-yellow-400 drop-shadow-[0_0_10px_rgba(250,204,21,0.4)]">
+                                {Math.round(results.totalDPS).toLocaleString()}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+              </div>
+            </div>
+          );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
